@@ -1,0 +1,1239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BodyBlueprint – HealthHub | AI Wellness & Health Analytics</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#f0f9ff',
+              500: '#0ea5e9',
+              600: '#0284c7',
+              700: '#0369a1'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Marked.js CDN for Markdown rendering in AI Chat -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+  <!-- Custom Styles -->
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col antialiased selection:bg-cyan-500 selection:text-white bg-grid-pattern">
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="border-b border-slate-800/80 bg-slate-900/80 backdrop-blur-xl sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center space-x-3 cursor-pointer" onclick="AppState.switchView('website')">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-500 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/20 text-white font-black text-xl">
+          B
+        </div>
+        <div>
+          <h1 class="font-bold text-lg text-slate-50 tracking-tight flex items-center gap-2">
+            BodyBlueprint
+            <span class="text-[10px] font-semibold uppercase tracking-wider bg-cyan-500/10 text-cyan-400 border border-cyan-500/30 px-2 py-0.5 rounded-full">HealthHub</span>
+          </h1>
+          <p class="text-[11px] text-slate-400">Intelligent Preventative Wellness Platform</p>
+        </div>
+      </div>
+
+      <!-- Center navigation links (visible on website view) -->
+      <nav class="hidden lg:flex items-center space-x-6 text-xs font-medium text-slate-400">
+        <a href="#features" onclick="AppState.switchView('website')" class="hover:text-cyan-400 transition">Features</a>
+        <a href="#how-it-works" onclick="AppState.switchView('website')" class="hover:text-cyan-400 transition">How It Works</a>
+        <a href="#architecture" onclick="AppState.switchView('website')" class="hover:text-cyan-400 transition">Tech Architecture</a>
+        <a href="#pitch" onclick="AppState.switchView('website')" class="hover:text-cyan-400 transition">Hackathon Pitch</a>
+      </nav>
+
+      <!-- Action controls -->
+      <div class="flex items-center space-x-2 sm:space-x-3">
+        <!-- Switch between Website and App Mode -->
+        <button onclick="AppState.toggleView()" class="text-xs bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-600 hover:to-blue-700 text-white font-semibold px-3 sm:px-4 py-2 rounded-xl flex items-center gap-1.5 shadow-lg shadow-cyan-500/25 transition">
+          <span id="view-toggle-icon">⚡</span>
+          <span id="view-toggle-text">Launch App</span>
+        </button>
+
+        <button onclick="AppState.exportHealthSummary()" title="Export Health Summary" class="text-xs bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2.5 sm:px-3 py-2 rounded-xl flex items-center gap-1.5 transition">
+          <span>📥</span>
+          <span class="hidden md:inline">Report</span>
+        </button>
+
+        <button onclick="document.getElementById('api-key-modal').classList.remove('hidden')" title="Configure Gemini API" class="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-2.5 sm:px-3 py-2 rounded-xl flex items-center gap-1.5 transition">
+          <span>🔑</span>
+          <span class="hidden md:inline">Gemini Key</span>
+        </button>
+
+        <button onclick="AppState.resetDemoData()" title="Reset Demo Data" class="text-xs bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 px-2.5 py-2 rounded-xl transition hidden sm:inline-flex">
+          <span>🔄</span>
+        </button>
+
+        <!-- Profile trigger -->
+        <button onclick="document.getElementById('profile-modal').classList.remove('hidden'); document.getElementById('prof-name').value=AppState.data.profile.name; document.getElementById('prof-age').value=AppState.data.profile.age; document.getElementById('prof-weight').value=AppState.data.profile.weight; document.getElementById('prof-height').value=AppState.data.profile.height; document.getElementById('prof-water-target').value=AppState.data.water.target; document.getElementById('prof-step-target').value=AppState.data.activity.stepTarget; document.getElementById('prof-cal-target').value=AppState.data.nutrition.targetCalories;" class="flex items-center space-x-2 pl-2 border-l border-slate-800 hover:opacity-80 transition cursor-pointer">
+          <div id="user-profile-avatar" class="w-8 h-8 rounded-full bg-gradient-to-tr from-cyan-500 to-indigo-500 flex items-center justify-center text-xs font-bold text-white shadow">
+            AJ
+          </div>
+          <span id="user-profile-name" class="text-xs font-medium text-slate-300 hidden xl:inline">Alex Johnson</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================= -->
+  <!-- 1. PUBLIC PRODUCT WEBSITE LANDING PAGE VIEW (Default View)                -->
+  <!-- ========================================================================= -->
+  <div id="website-view" class="w-full flex-1 flex flex-col">
+    
+    <!-- HERO SECTION -->
+    <section class="relative pt-12 pb-20 md:pt-20 md:pb-28 overflow-hidden">
+      <!-- Glow ambient background circles -->
+      <div class="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-cyan-500/15 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="absolute top-1/3 left-1/3 w-80 h-80 bg-purple-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          
+          <!-- Hero Copy Left -->
+          <div class="lg:col-span-7 space-y-6 text-center lg:text-left">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-400 text-xs font-semibold shadow-sm">
+              <span class="w-2 h-2 rounded-full bg-cyan-400 pulse-badge"></span>
+              🏆 HealthHub Hackathon 2026 • AI-Powered Preventative Wellness
+            </div>
+
+            <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black text-white tracking-tight leading-[1.15]">
+              Your Complete Health Blueprint. <br/>
+              <span class="text-gradient-cyan">Synthesized by AI.</span>
+            </h1>
+
+            <p class="text-slate-300 text-base sm:text-lg max-w-2xl mx-auto lg:mx-0 leading-relaxed font-normal">
+              Stop juggling 5 disconnected wellness apps. BodyBlueprint unifies hydration, circadian sleep, physical activity, and nutrition into one actionable <strong>Health Blueprint Score (0–100)</strong> with real-time preventative guidance from <strong>Google Gemini AI</strong>.
+            </p>
+
+            <!-- Primary CTAs -->
+            <div class="pt-2 flex flex-wrap gap-3.5 justify-center lg:justify-start">
+              <button onclick="AppState.switchView('app')" class="px-6 py-3.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-600 hover:to-blue-700 text-white font-bold text-sm shadow-xl shadow-cyan-500/25 flex items-center gap-2 transition transform hover:-translate-y-0.5">
+                <span>⚡ Launch HealthHub App</span>
+                <span>→</span>
+              </button>
+              
+              <button onclick="AppState.launchAppToTab('bmi')" class="px-5 py-3.5 rounded-xl bg-slate-900/80 hover:bg-slate-800 text-slate-200 border border-slate-700 font-semibold text-sm transition flex items-center gap-2">
+                <span>⚖️ Calculate BMI & BMR</span>
+              </button>
+
+              <button onclick="AppState.launchAppToTab('ai')" class="px-5 py-3.5 rounded-xl bg-purple-500/10 hover:bg-purple-500/20 text-purple-300 border border-purple-500/30 font-semibold text-sm transition flex items-center gap-2">
+                <span>✨ Try Gemini Health AI</span>
+              </button>
+            </div>
+
+            <!-- Trust / Highlights Bar -->
+            <div class="pt-6 border-t border-slate-800/80 flex flex-wrap items-center justify-center lg:justify-start gap-6 text-xs text-slate-400">
+              <div class="flex items-center gap-1.5">
+                <span class="text-emerald-400">✓</span> Zero-Config Instant Run
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-cyan-400">✓</span> Gemini 1.5 Flash Reasoning
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="text-purple-400">✓</span> Offline Demo Fallback Guard
+              </div>
+            </div>
+          </div>
+
+          <!-- Hero Floating Preview Widget Right -->
+          <div class="lg:col-span-5 flex justify-center">
+            <div class="glass-card rounded-3xl p-6 sm:p-8 w-full max-w-md border border-cyan-500/30 glow-cyan floating-card relative">
+              
+              <!-- Floating Pill Header -->
+              <div class="flex items-center justify-between pb-4 border-b border-slate-800/80">
+                <div class="flex items-center space-x-2">
+                  <span class="w-3 h-3 rounded-full bg-cyan-400"></span>
+                  <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Live Health Diagnostic</span>
+                </div>
+                <span class="text-[10px] bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 px-2 py-0.5 rounded-full font-semibold">Active Sync</span>
+              </div>
+
+              <!-- Blueprint Score Circle Gauge -->
+              <div class="py-6 flex flex-col sm:flex-row items-center justify-around gap-4">
+                <div class="relative w-28 h-28 flex items-center justify-center shrink-0">
+                  <svg class="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
+                    <circle cx="50" cy="50" r="45" stroke="#1e293b" stroke-width="8" fill="transparent" />
+                    <circle id="hero-score-circle" cx="50" cy="50" r="45" stroke="#0ea5e9" stroke-width="8" fill="transparent" stroke-dasharray="283" stroke-dashoffset="50" stroke-linecap="round" class="transition-all duration-700 ease-out" />
+                  </svg>
+                  <div class="absolute flex flex-col items-center justify-center">
+                    <span id="hero-blueprint-score" class="text-3xl font-black text-white">82</span>
+                    <span class="text-[9px] text-cyan-400 uppercase font-bold">/ 100</span>
+                  </div>
+                </div>
+
+                <div class="text-center sm:text-left space-y-1">
+                  <p class="text-xs uppercase font-semibold text-slate-400">BodyBlueprint Index</p>
+                  <p class="text-lg font-extrabold text-emerald-400">Optimal Vitality</p>
+                  <p class="text-xs text-slate-400">Top 12% in daily recovery & hydration equilibrium.</p>
+                </div>
+              </div>
+
+              <!-- Quick Biometric Pills -->
+              <div class="grid grid-cols-2 gap-2.5 pt-2">
+                <div class="p-3 rounded-xl bg-slate-900/60 border border-slate-800 flex items-center space-x-2.5">
+                  <span class="text-lg">💧</span>
+                  <div>
+                    <span class="text-[10px] text-slate-400 block uppercase font-medium">Hydration</span>
+                    <span id="hero-water-stat" class="text-xs font-bold text-cyan-300">1750 / 2500 ml</span>
+                  </div>
+                </div>
+
+                <div class="p-3 rounded-xl bg-slate-900/60 border border-slate-800 flex items-center space-x-2.5">
+                  <span class="text-lg">🌙</span>
+                  <div>
+                    <span class="text-[10px] text-slate-400 block uppercase font-medium">Sleep</span>
+                    <span id="hero-sleep-stat" class="text-xs font-bold text-purple-300">7.8 hrs (4/5)</span>
+                  </div>
+                </div>
+
+                <div class="p-3 rounded-xl bg-slate-900/60 border border-slate-800 flex items-center space-x-2.5">
+                  <span class="text-lg">🏃</span>
+                  <div>
+                    <span class="text-[10px] text-slate-400 block uppercase font-medium">Activity</span>
+                    <span id="hero-steps-stat" class="text-xs font-bold text-emerald-300">6,420 steps</span>
+                  </div>
+                </div>
+
+                <div class="p-3 rounded-xl bg-slate-900/60 border border-slate-800 flex items-center space-x-2.5">
+                  <span class="text-lg">🥗</span>
+                  <div>
+                    <span class="text-[10px] text-slate-400 block uppercase font-medium">Calories</span>
+                    <span id="hero-cals-stat" class="text-xs font-bold text-amber-300">1450 / 2100 kcal</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Interactive quick action right on the hero card -->
+              <div class="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs">
+                <button onclick="HealthTrackers.addWater(250); AppState.renderMiniPreview();" class="text-cyan-400 hover:text-cyan-300 font-semibold flex items-center gap-1 transition">
+                  <span>+ Quick Drink 250ml</span>
+                </button>
+                <button onclick="AppState.switchView('app')" class="text-slate-400 hover:text-white transition">
+                  Open Dashboard →
+                </button>
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- PROBLEM VS SOLUTION SECTION -->
+    <section id="problem-solution" class="py-16 bg-slate-900/40 border-y border-slate-800/80">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-3xl mx-auto mb-12">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-cyan-400 mb-2">The Preventative Health Crisis</h2>
+          <h3 class="text-2xl sm:text-3xl font-extrabold text-white">Why Existing Health Apps Fail Us</h3>
+          <p class="text-slate-400 text-sm mt-3">The average health-conscious person uses 4 to 6 separate trackers, yet remains blind to their aggregate bodily state.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <!-- The Problem Card -->
+          <div class="glass-card rounded-2xl p-6 sm:p-8 border border-rose-500/20 bg-rose-950/10 space-y-4">
+            <div class="flex items-center space-x-3">
+              <span class="p-2.5 rounded-xl bg-rose-500/20 text-rose-400 text-xl font-bold">✕</span>
+              <h4 class="text-lg font-bold text-white">The Fragmented Nightmare</h4>
+            </div>
+            <ul class="space-y-3 text-sm text-slate-300">
+              <li class="flex items-start gap-2.5">
+                <span class="text-rose-400 mt-0.5">•</span>
+                <span><strong>Data Silos:</strong> Sleep tracker doesn't know you drank 3 cups of coffee; calorie app doesn't know you walked 12,000 steps.</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="text-rose-400 mt-0.5">•</span>
+                <span><strong>Alert Fatigue:</strong> 15 notifications a day telling you to breathe, stand, or drink, without unified priority.</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="text-rose-400 mt-0.5">•</span>
+                <span><strong>Zero Holistic Context:</strong> No single number that tells you if your body is recovering or burning out.</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- The BodyBlueprint Solution Card -->
+          <div class="glass-card rounded-2xl p-6 sm:p-8 border border-emerald-500/20 bg-emerald-950/10 space-y-4">
+            <div class="flex items-center space-x-3">
+              <span class="p-2.5 rounded-xl bg-emerald-500/20 text-emerald-400 text-xl font-bold">✓</span>
+              <h4 class="text-lg font-bold text-white">The BodyBlueprint Solution</h4>
+            </div>
+            <ul class="space-y-3 text-sm text-slate-300">
+              <li class="flex items-start gap-2.5">
+                <span class="text-emerald-400 mt-0.5">•</span>
+                <span><strong>Unified Health Blueprint Score:</strong> An algorithmic index (0–100) aggregating hydration (20%), sleep (25%), activity (25%), nutrition (15%), and BMI (15%).</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="text-emerald-400 mt-0.5">•</span>
+                <span><strong>Google Gemini AI Triage:</strong> Context-aware AI assistant that ingests all your live metrics simultaneously to generate actionable medical insights.</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="text-emerald-400 mt-0.5">•</span>
+                <span><strong>Clinical Report Vault:</strong> Secure repository for lab tests, blood work, and annual doctor checkups with AI summarization.</span>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CORE MODULES SHOWCASE (9 PILLARS) -->
+    <section id="features" class="py-20">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-3xl mx-auto mb-16">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-cyan-400 mb-2">Complete Modular Architecture</h2>
+          <h3 class="text-3xl font-extrabold text-white">9 Comprehensive Health Engines in One Portal</h3>
+          <p class="text-slate-400 text-sm mt-3">Click on any module card below to launch directly into that feature inside the app.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          
+          <!-- Module 1 -->
+          <div onclick="AppState.launchAppToTab('dashboard')" class="glass-card glass-card-hover rounded-2xl p-6 cursor-pointer border border-slate-800">
+            <div class="flex items-center justify-between mb-4">
+              <span class="p-3 rounded-xl bg-cyan-500/10 text-cyan-400 text-2xl">📊</span>
+              <span class="text-xs font-semibold text-cyan-400">Launch Module →</span>
+            </div>
+            <h4 class="font-bold text-base text-white mb-2">Unified Dashboard & Index</h4>
+            <p class="text-xs text-slate-400 leading-relaxed">
+              Real-time calculation of your 0–100 Health Blueprint Score, summarizing daily vital balance across hydration, sleep, energy, and calories.
+            </p>
+          </div>
+
+          <!-- Module 2 -->
+          <div onclick="AppState.launchAppToTab('bmi')" class="glass-card glass-card-hover rounded-2xl p-6 cursor-pointer border border-slate-800">
+            <div class="flex items-center justify-between mb-4">
+              <span class="p-3 rounded-xl bg-blue-500/10 text-blue-400 text-2xl">⚖️</span>
+              <span class="text-xs font-semibold text-blue-400">Launch Module →</span>
+            </div>
+            <h4 class="font-bold text-base text-white mb-2">BMI & Metabolic Diagnostic</h4>
+            <p class="text-xs text-slate-400 leading-relaxed">
+              Mifflin-St Jeor Basal Metabolic Rate (BMR) engine, healthy weight boundary curves, and customized caloric equilibrium suggestions.
+            </p>
+          </div>
+
+          <!-- Module 3 -->
+          <div onclick="AppState.launchAppToTab('water')" class="glass-card glass-card-hover rounded-2xl p-6 cursor-pointer border border-slate-800">
+            <div class="flex items-center justify-between mb-4">
+              <span class="p-3 rounded-xl bg-cyan-500/10 text-cyan-400 text-2xl">💧</span>
+              <span class="text-xs font-semibold text-cyan-400">Launch Module →</span>
+            </div>
+            <h4 class="font-bold text-base text-white mb-2">Smart Hydration Wave Tracker</h4>
+            <p class="text-xs text-slate-400 leading-relaxed">
+              Dynamic animated hydration cylinder with instant tap-to-log buttons (+250ml, +500ml) and fluid balance percentage alerts.
+            </p>
+          </div>
+
+          <!-- Module 4 -->
+          <div onclick="AppState.launchAppToTab('sleep')" class="glass-card glass-card-hover rounded-2xl p-6 cursor-pointer border border-slate-800">
+            <div class="flex items-center justify-between mb-4">
+              <span class="p-3 rounded-xl bg-purple-500/10 text-purple-400 text-2xl">🌙</span>
+              <span class="text-xs font-semibold text-purple-400">Launch Module →</span>
+            </div>
+            <h4 class="font-bold text-base text-white mb-2">Circadian Rhythm & Sleep Vault</h4>
+            <p class="text-xs text-slate-400 leading-relaxed">
+              Tracks bedtime, wake time, sleep debt against 8-hour restorative targets, and circadian consistency ratings (1–5 stars).
+            </p>
+          </div>
+
+          <!-- Module 5 -->
+          <div onclick="AppState.launchAppToTab('activity')" class="glass-card glass-card-hover rounded-2xl p-6 cursor-pointer border border-slate-800">
+            <div class="flex items-center justify-between mb-4">
+              <span class="p-3 rounded-xl bg-emerald-500/10 text-emerald-400 text-2xl">🏃</span>
+              <span class="text-xs font-semibold text-emerald-400">Launch Module →</span>
+            </div>
+            <h4 class="font-bold text-base text-white mb-2">Activity & Calorie Burner</h4>
+            <p class="text-xs text-slate-400 leading-relaxed">
+              Step tracking, MET-based workout burn calculations for running, gym, yoga, and HIIT, plus a real-time workout event stream.
+            </p>
+          </div>
+
+          <!-- Module 6 -->
+          <div onclick="AppState.launchAppToTab('nutrition')" class="glass-card glass-card-hover rounded-2xl p-6 cursor-pointer border border-slate-800">
+            <div class="flex items-center justify-between mb-4">
+              <span class="p-3 rounded-xl bg-amber-500/10 text-amber-400 text-2xl">🥗</span>
+              <span class="text-xs font-semibold text-amber-400">Launch Module →</span>
+            </div>
+            <h4 class="font-bold text-base text-white mb-2">Nutrition & Macronutrient Log</h4>
+            <p class="text-xs text-slate-400 leading-relaxed">
+              Target calorie budget monitoring with breakdown into protein, carbohydrates, and healthy fats across daily meals.
+            </p>
+          </div>
+
+          <!-- Module 7 -->
+          <div onclick="AppState.launchAppToTab('ai')" class="glass-card glass-card-hover rounded-2xl p-6 cursor-pointer border border-purple-500/30">
+            <div class="flex items-center justify-between mb-4">
+              <span class="p-3 rounded-xl bg-purple-500/20 text-purple-400 text-2xl">✨</span>
+              <span class="text-xs font-semibold text-purple-400">Launch Module →</span>
+            </div>
+            <h4 class="font-bold text-base text-white mb-2">Gemini AI Health Companion</h4>
+            <p class="text-xs text-slate-400 leading-relaxed">
+              Context-aware wellness chatbot running on Google Gemini 1.5 Flash. Formulates advice using your current hydration, sleep, and BMI.
+            </p>
+          </div>
+
+          <!-- Module 8 -->
+          <div onclick="AppState.launchAppToTab('records')" class="glass-card glass-card-hover rounded-2xl p-6 cursor-pointer border border-slate-800">
+            <div class="flex items-center justify-between mb-4">
+              <span class="p-3 rounded-xl bg-indigo-500/10 text-indigo-400 text-2xl">📋</span>
+              <span class="text-xs font-semibold text-indigo-400">Launch Module →</span>
+            </div>
+            <h4 class="font-bold text-base text-white mb-2">Medical Records & Lab Vault</h4>
+            <p class="text-xs text-slate-400 leading-relaxed">
+              Repository for annual checkups, lipid panels, and blood sugar tests with instant verification badges and clinical summaries.
+            </p>
+          </div>
+
+          <!-- Module 9 -->
+          <div onclick="AppState.launchAppToTab('analytics')" class="glass-card glass-card-hover rounded-2xl p-6 cursor-pointer border border-slate-800">
+            <div class="flex items-center justify-between mb-4">
+              <span class="p-3 rounded-xl bg-cyan-500/10 text-cyan-400 text-2xl">📈</span>
+              <span class="text-xs font-semibold text-cyan-400">Launch Module →</span>
+            </div>
+            <h4 class="font-bold text-base text-white mb-2">Reports & 7-Day Analytics</h4>
+            <p class="text-xs text-slate-400 leading-relaxed">
+              Interactive Chart.js visualizations showing hydration adherence, sleep debt curves, and macronutrient doughnut splits.
+            </p>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- HOW IT WORKS (3-STEP ENGINE) -->
+    <section id="how-it-works" class="py-16 bg-slate-900/40 border-y border-slate-800/80">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-2xl mx-auto mb-14">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-cyan-400 mb-2">The Algorithmic Workflow</h2>
+          <h3 class="text-2xl sm:text-3xl font-extrabold text-white">How BodyBlueprint Transforms Raw Data into Wellness</h3>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div class="glass-card rounded-2xl p-6 text-center space-y-3 relative">
+            <div class="w-12 h-12 rounded-2xl bg-cyan-500/20 text-cyan-400 font-black text-xl flex items-center justify-center mx-auto">1</div>
+            <h4 class="font-bold text-white text-base">Capture Daily Biometrics</h4>
+            <p class="text-xs text-slate-400 leading-relaxed">Log water intake, sleep hours, workout steps, and meals with quick 1-tap actions or profile defaults.</p>
+          </div>
+
+          <div class="glass-card rounded-2xl p-6 text-center space-y-3 relative">
+            <div class="w-12 h-12 rounded-2xl bg-purple-500/20 text-purple-400 font-black text-xl flex items-center justify-center mx-auto">2</div>
+            <h4 class="font-bold text-white text-base">Compute Health Index</h4>
+            <p class="text-xs text-slate-400 leading-relaxed">Our multi-factor algorithm synthesizes 5 pillars into a single real-time BodyBlueprint Score (0–100).</p>
+          </div>
+
+          <div class="glass-card rounded-2xl p-6 text-center space-y-3 relative">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-500/20 text-emerald-400 font-black text-xl flex items-center justify-center mx-auto">3</div>
+            <h4 class="font-bold text-white text-base">Context-Aware AI Guidance</h4>
+            <p class="text-xs text-slate-400 leading-relaxed">Gemini AI analyzes metric correlations (e.g. poor sleep + low hydration) to suggest targeted recovery habits.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TECHNOLOGY ARCHITECTURE & SPECIFICATIONS -->
+    <section id="architecture" class="py-20">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-3xl mx-auto mb-16">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-cyan-400 mb-2">Technical Specification</h2>
+          <h3 class="text-3xl font-extrabold text-white">Built for Hackathon Agility & Enterprise Scalability</h3>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div class="glass-card rounded-2xl p-5 border border-slate-800 space-y-3">
+            <span class="text-2xl">💻</span>
+            <h4 class="font-bold text-white text-sm">Presentation Tier</h4>
+            <p class="text-xs text-slate-400">HTML5, Tailwind CSS via CDN, Lucide Icons, Glassmorphism design system. Zero build steps, instant browser execution.</p>
+          </div>
+
+          <div class="glass-card rounded-2xl p-5 border border-slate-800 space-y-3">
+            <span class="text-2xl">⚡</span>
+            <h4 class="font-bold text-white text-sm">Client Logic Engine</h4>
+            <p class="text-xs text-slate-400">Modular ES6 JavaScript (`app.js`, `trackers.js`, `charts.js`, `gemini.js`). Deterministic score calculator & LocalStorage sync.</p>
+          </div>
+
+          <div class="glass-card rounded-2xl p-5 border border-slate-800 space-y-3">
+            <span class="text-2xl">🤖</span>
+            <h4 class="font-bold text-white text-sm">AI Reasoning Tier</h4>
+            <p class="text-xs text-slate-400">Google Gemini 1.5 Flash API with automated context injection, clinical safety disclaimers, and offline fallback simulation.</p>
+          </div>
+
+          <div class="glass-card rounded-2xl p-5 border border-slate-800 space-y-3">
+            <span class="text-2xl">🐍</span>
+            <h4 class="font-bold text-white text-sm">Backend API (Optional)</h4>
+            <p class="text-xs text-slate-400">Python Flask RESTful API in `backend/app.py` with full CRUD endpoints and CORS configuration for cloud deployment.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- HACKATHON PITCH & TEAM IMPACT -->
+    <section id="pitch" class="py-16 bg-slate-900/60 border-t border-slate-800/80">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="glass-card rounded-3xl p-8 md:p-12 border border-cyan-500/20 text-center space-y-6">
+          <span class="text-xs uppercase font-bold tracking-widest text-cyan-400 bg-cyan-500/10 px-3 py-1 rounded-full border border-cyan-500/20">The Hackathon Winning Pitch</span>
+          <h3 class="text-3xl sm:text-4xl font-black text-white max-w-3xl mx-auto">
+            "BodyBlueprint turns isolated biometrics into a unified health intelligence score before chronic disease starts."
+          </h3>
+          <p class="text-slate-300 text-sm max-w-2xl mx-auto leading-relaxed">
+            Judges evaluate clarity, design, AI integration, and problem-solving. BodyBlueprint combines all 4 with zero friction, complete local privacy, and context-aware Gemini AI.
+          </p>
+          <div class="pt-4 flex justify-center gap-4">
+            <button onclick="AppState.switchView('app')" class="px-8 py-3.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-600 hover:to-blue-700 text-white font-bold text-sm shadow-xl shadow-cyan-500/25 transition">
+              Open Full HealthHub App Now →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WEBSITE FOOTER -->
+    <footer class="border-t border-slate-800/80 py-8 bg-slate-950 text-center text-xs text-slate-500">
+      <div class="max-w-7xl mx-auto px-4 space-y-2">
+        <p class="font-semibold text-slate-400">BodyBlueprint – HealthHub Hackathon Project</p>
+        <p>⚠️ Medical Disclaimer: BodyBlueprint is an AI wellness analytics companion and does not provide clinical diagnosis or prescribe treatments. Consult a licensed physician for healthcare needs.</p>
+        <p class="text-[11px] text-slate-600">Built with HTML5, Tailwind CSS, Chart.js, Python Flask, and Google Gemini AI.</p>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- 2. HEALTHHUB INTERACTIVE APPLICATION DASHBOARD VIEW (App View)            -->
+  <!-- ========================================================================= -->
+  <div id="app-view" class="hidden max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full flex-1 flex flex-col md:flex-row gap-6">
+
+    <!-- SIDEBAR NAVIGATION -->
+    <aside class="w-full md:w-64 shrink-0">
+      <div class="glass-card rounded-2xl p-3 sticky top-24 space-y-1">
+        <div class="flex items-center justify-between px-3 py-2">
+          <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Health Modules</p>
+          <button onclick="AppState.switchView('website')" class="text-[11px] text-cyan-400 hover:underline">← Website</button>
+        </div>
+        
+        <button id="nav-dashboard" onclick="AppState.switchTab('dashboard')" class="nav-link w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition bg-cyan-500/10 text-cyan-400 border border-cyan-500/30">
+          <span class="text-lg">📊</span>
+          <span>Dashboard Overview</span>
+        </button>
+
+        <button id="nav-bmi" onclick="AppState.switchTab('bmi')" class="nav-link w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800/50 transition">
+          <span class="text-lg">⚖️</span>
+          <span>BMI & Biometrics</span>
+        </button>
+
+        <button id="nav-water" onclick="AppState.switchTab('water')" class="nav-link w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800/50 transition">
+          <span class="text-lg">💧</span>
+          <span>Water Tracker</span>
+        </button>
+
+        <button id="nav-sleep" onclick="AppState.switchTab('sleep')" class="nav-link w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800/50 transition">
+          <span class="text-lg">🌙</span>
+          <span>Sleep Tracker</span>
+        </button>
+
+        <button id="nav-activity" onclick="AppState.switchTab('activity')" class="nav-link w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800/50 transition">
+          <span class="text-lg">🏃</span>
+          <span>Activity & Steps</span>
+        </button>
+
+        <button id="nav-nutrition" onclick="AppState.switchTab('nutrition')" class="nav-link w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800/50 transition">
+          <span class="text-lg">🥗</span>
+          <span>Nutrition & Meals</span>
+        </button>
+
+        <div class="pt-3 pb-1 border-t border-slate-800 my-2"></div>
+        <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider px-3 py-2">AI & Analytics</p>
+
+        <button id="nav-ai" onclick="AppState.switchTab('ai')" class="nav-link w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800/50 transition">
+          <div class="flex items-center gap-3">
+            <span class="text-lg">✨</span>
+            <span>Gemini AI Assistant</span>
+          </div>
+          <span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300">LIVE</span>
+        </button>
+
+        <button id="nav-records" onclick="AppState.switchTab('records')" class="nav-link w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800/50 transition">
+          <span class="text-lg">📋</span>
+          <span>Medical Records</span>
+        </button>
+
+        <button id="nav-analytics" onclick="AppState.switchTab('analytics')" class="nav-link w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium text-slate-400 hover:text-slate-200 hover:bg-slate-800/50 transition">
+          <span class="text-lg">📈</span>
+          <span>Reports & Analytics</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- CONTENT DISPLAY AREA -->
+    <main class="flex-1 min-w-0">
+
+      <!-- ================= 1. DASHBOARD OVERVIEW ================= -->
+      <section id="tab-dashboard" class="tab-content space-y-6">
+        <!-- HERO SCORE BANNER -->
+        <div class="glass-card rounded-2xl p-6 relative overflow-hidden bg-gradient-to-r from-slate-900 via-slate-900/90 to-cyan-950/40 border border-cyan-500/20">
+          <div class="flex flex-col md:flex-row items-center justify-between gap-6">
+            <div class="space-y-2 text-center md:text-left">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 text-xs font-semibold">
+                <span class="w-2 h-2 rounded-full bg-cyan-400 pulse-badge"></span>
+                Real-Time Health Blueprint Score
+              </div>
+              <h2 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">Daily Wellness Diagnostic</h2>
+              <p class="text-slate-400 text-sm max-w-xl">
+                Aggregated biometric index combining hydration, sleep quality, active energy, and caloric equilibrium.
+              </p>
+              <div class="pt-2 flex flex-wrap gap-2 justify-center md:justify-start">
+                <span id="blueprint-score-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">Optimal Vitality</span>
+                <span class="text-xs text-slate-400 py-1">Synced with latest tracker logs</span>
+              </div>
+            </div>
+
+            <!-- CIRCULAR GAUGE -->
+            <div class="relative w-32 h-32 flex items-center justify-center shrink-0">
+              <svg class="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="45" stroke="#1e293b" stroke-width="8" fill="transparent" />
+                <circle id="blueprint-score-circle" cx="50" cy="50" r="45" stroke="#0ea5e9" stroke-width="8" fill="transparent" stroke-dasharray="283" stroke-dashoffset="50" stroke-linecap="round" class="transition-all duration-700 ease-out" />
+              </svg>
+              <div class="absolute flex flex-col items-center justify-center">
+                <span id="blueprint-score-val" class="text-3xl font-black text-white">82</span>
+                <span class="text-[10px] text-cyan-400 uppercase font-semibold">/ 100</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- QUICK METRICS GRID -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- Water card -->
+          <div onclick="AppState.switchTab('water')" class="glass-card glass-card-hover rounded-2xl p-4 cursor-pointer">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-semibold uppercase text-slate-400">Hydration</span>
+              <span class="p-2 rounded-xl bg-cyan-500/10 text-cyan-400">💧</span>
+            </div>
+            <p id="dashboard-water-val" class="text-xl font-bold text-slate-100">1750 / 2500 ml</p>
+            <p class="text-xs text-cyan-400 mt-1">Tap to log glasses</p>
+          </div>
+
+          <!-- Sleep card -->
+          <div onclick="AppState.switchTab('sleep')" class="glass-card glass-card-hover rounded-2xl p-4 cursor-pointer">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-semibold uppercase text-slate-400">Sleep</span>
+              <span class="p-2 rounded-xl bg-purple-500/10 text-purple-400">🌙</span>
+            </div>
+            <p id="dashboard-sleep-val" class="text-xl font-bold text-slate-100">7.8 hrs (4/5)</p>
+            <p class="text-xs text-purple-400 mt-1">Optimal restorative sleep</p>
+          </div>
+
+          <!-- Activity card -->
+          <div onclick="AppState.switchTab('activity')" class="glass-card glass-card-hover rounded-2xl p-4 cursor-pointer">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-semibold uppercase text-slate-400">Activity</span>
+              <span class="p-2 rounded-xl bg-emerald-500/10 text-emerald-400">🏃</span>
+            </div>
+            <p id="dashboard-activity-val" class="text-xl font-bold text-slate-100">6,420 steps</p>
+            <p class="text-xs text-emerald-400 mt-1">340 kcal burned</p>
+          </div>
+
+          <!-- Nutrition card -->
+          <div onclick="AppState.switchTab('nutrition')" class="glass-card glass-card-hover rounded-2xl p-4 cursor-pointer">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-semibold uppercase text-slate-400">Nutrition</span>
+              <span class="p-2 rounded-xl bg-amber-500/10 text-amber-400">🥗</span>
+            </div>
+            <p id="dashboard-nutrition-val" class="text-xl font-bold text-slate-100">1450 / 2100 kcal</p>
+            <p class="text-xs text-amber-400 mt-1">650 kcal remaining</p>
+          </div>
+        </div>
+
+        <!-- AI HIGHLIGHT BANNER -->
+        <div class="glass-card rounded-2xl p-5 border border-cyan-500/30 flex flex-col sm:flex-row items-center justify-between gap-4 bg-slate-900/40">
+          <div class="flex items-center space-x-4">
+            <div class="w-12 h-12 rounded-2xl bg-cyan-500/20 text-cyan-400 flex items-center justify-center text-2xl shrink-0">
+              💡
+            </div>
+            <div>
+              <h4 class="font-bold text-sm text-white">AI Health Companion Recommendation</h4>
+              <p class="text-xs text-slate-400">"You are 750ml away from your hydration goal today. Drinking two glasses this afternoon will maintain metabolic rate."</p>
+            </div>
+          </div>
+          <button onclick="AppState.switchTab('ai')" class="shrink-0 bg-cyan-500 hover:bg-cyan-600 text-white font-semibold text-xs px-4 py-2.5 rounded-xl transition shadow-lg shadow-cyan-500/25">
+            Ask Gemini AI
+          </button>
+        </div>
+      </section>
+
+      <!-- ================= 2. BMI & BIOMETRICS ================= -->
+      <section id="tab-bmi" class="tab-content hidden space-y-6">
+        <div class="glass-card rounded-2xl p-6">
+          <div class="mb-6">
+            <h3 class="text-xl font-bold text-white">BMI & Biometric Diagnostic</h3>
+            <p class="text-slate-400 text-xs mt-1">Calculates Body Mass Index (BMI), Basal Metabolic Rate (BMR), and healthy weight boundaries.</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <form onsubmit="event.preventDefault(); const res = HealthTrackers.calculateBMI(parseFloat(document.getElementById('bmi-weight').value), parseFloat(document.getElementById('bmi-height').value), document.getElementById('bmi-gender').value, parseInt(document.getElementById('bmi-age').value)); if (res) { AppState.data.bmi = res; AppState.save(); AppState.updateBlueprintScore(); document.getElementById('bmi-result-card').classList.remove('hidden'); document.getElementById('bmi-score-text').innerText = res.bmi; document.getElementById('bmi-cat-badge').innerText = res.category; document.getElementById('bmi-cat-badge').className = 'px-3 py-1 rounded-full text-xs font-semibold border ' + res.color; document.getElementById('bmi-bmr-val').innerText = res.bmr + ' kcal/day'; document.getElementById('bmi-ideal-range').innerText = res.idealRange; document.getElementById('bmi-advice-text').innerText = res.advice; }" class="space-y-4">
+              <div>
+                <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Weight (kg)</label>
+                <input id="bmi-weight" type="number" step="0.5" value="68" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-500">
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Height (cm)</label>
+                <input id="bmi-height" type="number" step="1" value="175" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-500">
+              </div>
+
+              <div class="grid grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Age</label>
+                  <input id="bmi-age" type="number" value="24" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-500">
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Gender</label>
+                  <select id="bmi-gender" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-500">
+                    <option value="male">Male</option>
+                    <option value="female">Female</option>
+                  </select>
+                </div>
+              </div>
+
+              <button type="submit" class="w-full bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-600 hover:to-blue-700 text-white font-semibold text-sm py-3 rounded-xl transition shadow-lg shadow-cyan-500/20">
+                Calculate & Update Blueprint
+              </button>
+            </form>
+
+            <div id="bmi-result-card" class="rounded-2xl p-6 bg-slate-900/60 border border-slate-800 flex flex-col justify-between">
+              <div class="space-y-4">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs uppercase font-semibold text-slate-400">BMI Result</span>
+                  <span id="bmi-cat-badge" class="px-3 py-1 rounded-full text-xs font-semibold border text-emerald-400 border-emerald-400/30 bg-emerald-500/10">Normal / Healthy</span>
+                </div>
+                <div class="flex items-baseline space-x-2">
+                  <span id="bmi-score-text" class="text-4xl font-extrabold text-white">22.2</span>
+                  <span class="text-xs text-slate-400">kg/m²</span>
+                </div>
+                <p id="bmi-advice-text" class="text-xs text-slate-300 leading-relaxed bg-slate-800/50 p-3 rounded-xl border border-slate-700/50">
+                  Great job! Maintain your current balanced lifestyle, hydration, and exercise.
+                </p>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3 pt-4 border-t border-slate-800">
+                <div>
+                  <p class="text-[10px] uppercase font-semibold text-slate-400">Basal Metabolic Rate</p>
+                  <p id="bmi-bmr-val" class="text-sm font-bold text-cyan-400">1650 kcal/day</p>
+                </div>
+                <div>
+                  <p class="text-[10px] uppercase font-semibold text-slate-400">Ideal Weight Range</p>
+                  <p id="bmi-ideal-range" class="text-sm font-bold text-emerald-400">56.7 - 76.3 kg</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 3. WATER TRACKER ================= -->
+      <section id="tab-water" class="tab-content hidden space-y-6">
+        <div class="glass-card rounded-2xl p-6">
+          <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
+            <div>
+              <h3 class="text-xl font-bold text-white">Daily Hydration Tracker</h3>
+              <p class="text-slate-400 text-xs mt-1">Track fluid balance to optimize mental acuity and physical stamina.</p>
+            </div>
+            <button onclick="HealthTrackers.resetWater()" class="text-xs text-rose-400 hover:text-rose-300 bg-rose-500/10 px-3 py-1.5 rounded-lg border border-rose-500/20">
+              Reset Today's Log
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+            <div class="flex flex-col items-center justify-center p-6 bg-slate-900/60 rounded-2xl border border-slate-800">
+              <div class="relative w-36 h-56 rounded-b-3xl rounded-t-lg border-4 border-slate-700 overflow-hidden bg-slate-800/80 flex flex-col justify-end shadow-inner">
+                <div id="water-fill" class="water-wave w-full" style="height: 70%;"></div>
+                <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                  <span id="water-percentage" class="text-3xl font-extrabold text-white drop-shadow">70%</span>
+                  <span class="text-xs font-semibold text-white/80 drop-shadow">Completed</span>
+                </div>
+              </div>
+              <div class="mt-4 text-center">
+                <p class="text-2xl font-bold text-white" id="water-count">1750 ml</p>
+                <p class="text-xs text-slate-400">Daily Target: <span id="water-target">2500 ml</span></p>
+              </div>
+            </div>
+
+            <div class="space-y-4">
+              <h4 class="text-sm font-semibold text-slate-300 uppercase tracking-wider">Quick Hydration Buttons</h4>
+              <div class="grid grid-cols-2 gap-3">
+                <button onclick="HealthTrackers.addWater(250)" class="p-4 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 flex flex-col items-center justify-center transition">
+                  <span class="text-2xl mb-1">🥤</span>
+                  <span class="font-bold text-sm text-cyan-400">+250 ml</span>
+                  <span class="text-[10px] text-slate-400">1 Standard Glass</span>
+                </button>
+                <button onclick="HealthTrackers.addWater(500)" class="p-4 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 flex flex-col items-center justify-center transition">
+                  <span class="text-2xl mb-1">🍶</span>
+                  <span class="font-bold text-sm text-cyan-400">+500 ml</span>
+                  <span class="text-[10px] text-slate-400">1 Water Bottle</span>
+                </button>
+                <button onclick="HealthTrackers.addWater(750)" class="p-4 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 flex flex-col items-center justify-center transition">
+                  <span class="text-2xl mb-1">🧃</span>
+                  <span class="font-bold text-sm text-cyan-400">+750 ml</span>
+                  <span class="text-[10px] text-slate-400">Workout Hydration</span>
+                </button>
+                <button onclick="HealthTrackers.addWater(1000)" class="p-4 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 flex flex-col items-center justify-center transition">
+                  <span class="text-2xl mb-1">🧊</span>
+                  <span class="font-bold text-sm text-cyan-400">+1000 ml</span>
+                  <span class="text-[10px] text-slate-400">Large Flask</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 4. SLEEP TRACKER ================= -->
+      <section id="tab-sleep" class="tab-content hidden space-y-6">
+        <div class="glass-card rounded-2xl p-6">
+          <div class="mb-6">
+            <h3 class="text-xl font-bold text-white">Sleep & Circadian Rhythm Tracker</h3>
+            <p class="text-slate-400 text-xs mt-1">Logs your rest duration, sleep efficiency, and sleep debt.</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <form onsubmit="event.preventDefault(); HealthTrackers.logSleep(document.getElementById('sleep-bedtime').value, document.getElementById('sleep-waketime').value, document.getElementById('sleep-quality').value);" class="space-y-4">
+              <div>
+                <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Bedtime Last Night</label>
+                <input id="sleep-bedtime" type="time" value="23:00" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-purple-500">
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Wake Time This Morning</label>
+                <input id="sleep-waketime" type="time" value="06:45" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-purple-500">
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold uppercase text-slate-400 mb-1">Perceived Quality (1 to 5)</label>
+                <select id="sleep-quality" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-purple-500">
+                  <option value="5">5 Stars - Deep & Restorative</option>
+                  <option value="4" selected>4 Stars - Good Rest</option>
+                  <option value="3">3 Stars - Moderate / Interrupted</option>
+                  <option value="2">2 Stars - Restless</option>
+                  <option value="1">1 Star - Very Poor</option>
+                </select>
+              </div>
+
+              <button type="submit" class="w-full bg-gradient-to-r from-purple-500 to-indigo-600 hover:from-purple-600 hover:to-indigo-700 text-white font-semibold text-sm py-3 rounded-xl transition shadow-lg shadow-purple-500/20">
+                Log Sleep Session
+              </button>
+            </form>
+
+            <div class="rounded-2xl p-6 bg-slate-900/60 border border-slate-800 flex flex-col justify-between">
+              <div class="space-y-3">
+                <span class="text-xs uppercase font-semibold text-slate-400">Sleep Summary</span>
+                <div class="flex items-baseline space-x-2">
+                  <span id="sleep-duration" class="text-4xl font-extrabold text-white">7.8 hrs</span>
+                </div>
+                <div class="flex items-center space-x-2">
+                  <span class="text-xs text-slate-400">Quality Rating:</span>
+                  <span id="sleep-quality-display" class="text-amber-400 font-bold tracking-widest">★★★★☆</span>
+                </div>
+                <p class="text-xs text-slate-300 bg-slate-800/50 p-3 rounded-xl border border-slate-700/50">
+                  Your sleep duration aligns with the recommended 7–9 hour restorative range for adult cognitive recovery.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 5. ACTIVITY TRACKER ================= -->
+      <section id="tab-activity" class="tab-content hidden space-y-6">
+        <div class="glass-card rounded-2xl p-6">
+          <div class="mb-6">
+            <h3 class="text-xl font-bold text-white">Activity & Physical Fitness</h3>
+            <p class="text-slate-400 text-xs mt-1">Record workouts, track step volume, and estimate active caloric burn.</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="md:col-span-1 space-y-4">
+              <h4 class="text-sm font-semibold text-slate-300 uppercase tracking-wider">Log Workout</h4>
+              <form onsubmit="event.preventDefault(); HealthTrackers.addActivity(document.getElementById('act-name').value, document.getElementById('act-duration').value, document.getElementById('act-type').value, document.getElementById('act-steps').value); document.getElementById('act-name').value='';" class="space-y-3">
+                <div>
+                  <label class="block text-xs text-slate-400 mb-1">Workout Name</label>
+                  <input id="act-name" type="text" placeholder="e.g. Evening Jog, HIIT" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+                </div>
+
+                <div>
+                  <label class="block text-xs text-slate-400 mb-1">Type</label>
+                  <select id="act-type" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+                    <option value="running">Running / Jogging</option>
+                    <option value="walking">Walking</option>
+                    <option value="gym">Gym / Weights</option>
+                    <option value="yoga">Yoga / Stretching</option>
+                    <option value="hiit">HIIT / Cardio</option>
+                  </select>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="block text-xs text-slate-400 mb-1">Duration (mins)</label>
+                    <input id="act-duration" type="number" value="30" min="5" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+                  </div>
+                  <div>
+                    <label class="block text-xs text-slate-400 mb-1">Steps Added</label>
+                    <input id="act-steps" type="number" value="2500" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+                  </div>
+                </div>
+
+                <button type="submit" class="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-semibold text-xs py-2.5 rounded-xl transition shadow-lg shadow-emerald-500/20">
+                  + Add Activity
+                </button>
+              </form>
+            </div>
+
+            <div class="md:col-span-2 space-y-4">
+              <div class="grid grid-cols-3 gap-3">
+                <div class="p-4 rounded-xl bg-slate-900/60 border border-slate-800 text-center">
+                  <span class="text-xs text-slate-400 block">Total Steps</span>
+                  <span id="activity-steps" class="text-xl font-bold text-white">6,420</span>
+                </div>
+                <div class="p-4 rounded-xl bg-slate-900/60 border border-slate-800 text-center">
+                  <span class="text-xs text-slate-400 block">Burned</span>
+                  <span id="activity-calories" class="text-xl font-bold text-emerald-400">340 kcal</span>
+                </div>
+                <div class="p-4 rounded-xl bg-slate-900/60 border border-slate-800 text-center">
+                  <span class="text-xs text-slate-400 block">Active Time</span>
+                  <span id="activity-active-mins" class="text-xl font-bold text-cyan-400">35 mins</span>
+                </div>
+              </div>
+
+              <h4 class="text-xs font-semibold uppercase text-slate-400 mt-4">Today's Workout Feed</h4>
+              <div id="activity-logs-list" class="space-y-2 max-h-64 overflow-y-auto"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 6. NUTRITION TRACKER ================= -->
+      <section id="tab-nutrition" class="tab-content hidden space-y-6">
+        <div class="glass-card rounded-2xl p-6">
+          <div class="mb-6">
+            <h3 class="text-xl font-bold text-white">Nutrition & Meal Breakdown</h3>
+            <p class="text-slate-400 text-xs mt-1">Monitor caloric targets and balance proteins, carbs, and healthy fats.</p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="md:col-span-1 space-y-4">
+              <h4 class="text-sm font-semibold text-slate-300 uppercase tracking-wider">Log Meal</h4>
+              <form onsubmit="event.preventDefault(); HealthTrackers.addMeal(document.getElementById('meal-name').value, document.getElementById('meal-cal').value, document.getElementById('meal-prot').value, document.getElementById('meal-carbs').value, document.getElementById('meal-fat').value); document.getElementById('meal-name').value='';" class="space-y-3">
+                <div>
+                  <label class="block text-xs text-slate-400 mb-1">Meal Name</label>
+                  <input id="meal-name" type="text" placeholder="e.g. Salmon Bowl, Protein Shake" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500">
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="block text-xs text-slate-400 mb-1">Calories (kcal)</label>
+                    <input id="meal-cal" type="number" placeholder="500" required class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500">
+                  </div>
+                  <div>
+                    <label class="block text-xs text-slate-400 mb-1">Protein (g)</label>
+                    <input id="meal-prot" type="number" placeholder="30" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500">
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2">
+                  <div>
+                    <label class="block text-xs text-slate-400 mb-1">Carbs (g)</label>
+                    <input id="meal-carbs" type="number" placeholder="45" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500">
+                  </div>
+                  <div>
+                    <label class="block text-xs text-slate-400 mb-1">Fats (g)</label>
+                    <input id="meal-fat" type="number" placeholder="15" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500">
+                  </div>
+                </div>
+
+                <button type="submit" class="w-full bg-amber-500 hover:bg-amber-600 text-white font-semibold text-xs py-2.5 rounded-xl transition shadow-lg shadow-amber-500/20">
+                  + Log Meal
+                </button>
+              </form>
+            </div>
+
+            <div class="md:col-span-2 space-y-4">
+              <div class="p-4 rounded-xl bg-slate-900/60 border border-slate-800">
+                <div class="flex justify-between items-center mb-2">
+                  <span class="text-xs text-slate-400 uppercase font-semibold">Calories Consumed</span>
+                  <span id="nutrition-calories" class="text-sm font-bold text-white">1450 / 2100 kcal</span>
+                </div>
+                <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-800 text-center">
+                  <div>
+                    <span class="text-[10px] text-slate-400 block">Protein</span>
+                    <span id="nutrition-protein" class="text-sm font-bold text-emerald-400">85g</span>
+                  </div>
+                  <div>
+                    <span class="text-[10px] text-slate-400 block">Carbs</span>
+                    <span id="nutrition-carbs" class="text-sm font-bold text-cyan-400">160g</span>
+                  </div>
+                  <div>
+                    <span class="text-[10px] text-slate-400 block">Fat</span>
+                    <span id="nutrition-fat" class="text-sm font-bold text-amber-400">45g</span>
+                  </div>
+                </div>
+              </div>
+
+              <h4 class="text-xs font-semibold uppercase text-slate-400 mt-4">Logged Meals Today</h4>
+              <div id="meals-list" class="space-y-2 max-h-64 overflow-y-auto"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 7. GEMINI AI HEALTH ASSISTANT ================= -->
+      <section id="tab-ai" class="tab-content hidden space-y-6">
+        <div class="glass-card rounded-2xl p-6 flex flex-col h-[650px]">
+          <div class="flex items-center justify-between pb-4 border-b border-slate-800 shrink-0">
+            <div class="flex items-center space-x-3">
+              <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-500 to-indigo-600 flex items-center justify-center text-xl text-white shadow-lg shadow-cyan-500/20">
+                ✨
+              </div>
+              <div>
+                <h3 class="font-bold text-white text-base">Gemini Preventive Health AI</h3>
+                <p class="text-xs text-slate-400">Context-Aware AI Assistant utilizing your live biometrics</p>
+              </div>
+            </div>
+            <div class="text-right">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Active
+              </span>
+            </div>
+          </div>
+
+          <div class="py-3 flex flex-wrap gap-2 border-b border-slate-800/60 shrink-0">
+            <button onclick="GeminiAssistant.sendMessage('Evaluate my overall health blueprint score and recommend 3 focus areas today.')" class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
+              📊 Evaluate My Blueprint Score
+            </button>
+            <button onclick="GeminiAssistant.sendMessage('How does my current water intake and sleep affect my afternoon energy levels?')" class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
+              💧 Analyze Hydration & Sleep
+            </button>
+            <button onclick="GeminiAssistant.sendMessage('Recommend high-protein dinner options based on my remaining calorie budget today.')" class="text-xs px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 transition">
+              🥗 Dinner Recommendations
+            </button>
+          </div>
+
+          <div id="chat-messages" class="flex-1 overflow-y-auto py-4 space-y-4 pr-2">
+            <div class="flex justify-start mb-4">
+              <div class="max-w-[85%] p-4 rounded-2xl rounded-tl-none bg-slate-800 border border-slate-700/60 text-slate-200 text-sm leading-relaxed shadow-lg">
+                <div class="flex items-center space-x-2 mb-2 pb-2 border-b border-slate-700/60">
+                  <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+                  <span class="text-xs font-semibold text-cyan-400 tracking-wider uppercase">BodyBlueprint AI</span>
+                </div>
+                <p>Hello Alex! I am your <strong>BodyBlueprint Health Companion</strong>. I have analyzed your biometrics for today:</p>
+                <ul class="list-disc pl-5 my-2 text-xs space-y-1 text-slate-300">
+                  <li><strong>Health Blueprint Score:</strong> 82/100 (Optimal Vitality)</li>
+                  <li><strong>Hydration:</strong> 1750 ml logged (Goal: 2500 ml)</li>
+                  <li><strong>Rest:</strong> 7.8 hours logged last night</li>
+                </ul>
+                <p class="text-xs text-slate-400 mt-2">How can I assist your health and wellness goals today?</p>
+              </div>
+            </div>
+          </div>
+
+          <form onsubmit="event.preventDefault(); const input = document.getElementById('user-chat-input'); GeminiAssistant.sendMessage(input.value); input.value = '';" class="pt-3 border-t border-slate-800 flex gap-2 shrink-0">
+            <input id="user-chat-input" type="text" placeholder="Ask anything about your health, nutrition, or recovery..." class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-cyan-500">
+            <button type="submit" class="bg-cyan-500 hover:bg-cyan-600 text-white font-semibold px-6 py-3 rounded-xl transition shadow-lg shadow-cyan-500/25 flex items-center gap-2">
+              <span>Send</span>
+              <span>🚀</span>
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ================= 8. MEDICAL RECORDS ================= -->
+      <section id="tab-records" class="tab-content hidden space-y-6">
+        <div class="glass-card rounded-2xl p-6">
+          <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
+            <div>
+              <h3 class="text-xl font-bold text-white">Medical Records & Lab Vault</h3>
+              <p class="text-slate-400 text-xs mt-1">Securely manage checkup summaries and lab biomarker reports.</p>
+            </div>
+            <button onclick="document.getElementById('record-modal').classList.remove('hidden')" class="bg-purple-500 hover:bg-purple-600 text-white text-xs font-semibold px-4 py-2 rounded-xl transition shadow-lg shadow-purple-500/20">
+              + Upload New Lab Report
+            </button>
+          </div>
+
+          <div id="medical-records-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+      </section>
+
+      <!-- ================= 9. REPORTS & ANALYTICS ================= -->
+      <section id="tab-analytics" class="tab-content hidden space-y-6">
+        <div class="glass-card rounded-2xl p-6">
+          <div class="mb-6">
+            <h3 class="text-xl font-bold text-white">Weekly Analytics & Health Trends</h3>
+            <p class="text-slate-400 text-xs mt-1">Interactive visualizations showing 7-day compliance and wellness metrics.</p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="p-4 rounded-2xl bg-slate-900/60 border border-slate-800">
+              <h4 class="text-xs font-semibold text-slate-300 uppercase tracking-wider mb-4">7-Day Hydration Volume (ml)</h4>
+              <div class="h-64">
+                <canvas id="chart-hydration"></canvas>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-slate-900/60 border border-slate-800">
+              <h4 class="text-xs font-semibold text-slate-300 uppercase tracking-wider mb-4">Sleep Recovery History (Hours)</h4>
+              <div class="h-64">
+                <canvas id="chart-sleep"></canvas>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-slate-900/60 border border-slate-800 lg:col-span-2">
+              <h4 class="text-xs font-semibold text-slate-300 uppercase tracking-wider mb-4">Today's Macronutrient Distribution</h4>
+              <div class="h-64">
+                <canvas id="chart-macros"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- API KEY CONFIGURATION MODAL -->
+  <div id="api-key-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="glass-card rounded-2xl p-6 max-w-md w-full border border-slate-700 bg-slate-900 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+        <h3 class="font-bold text-white text-base">Google Gemini API Key</h3>
+        <button onclick="document.getElementById('api-key-modal').classList.add('hidden')" class="text-slate-400 hover:text-white text-lg">&times;</button>
+      </div>
+      <p class="text-xs text-slate-300 leading-relaxed">
+        Enter your Google Gemini API key to activate live generative AI wellness responses. The key is saved locally in your browser.
+      </p>
+      <div>
+        <label class="block text-xs uppercase font-semibold text-slate-400 mb-1">API Key</label>
+        <input id="gemini-key-input" type="password" placeholder="AIzaSy..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2.5 text-sm text-white focus:outline-none focus:border-cyan-500">
+      </div>
+      <div class="flex justify-end space-x-2 pt-2">
+        <button onclick="document.getElementById('api-key-modal').classList.add('hidden')" class="px-4 py-2 text-xs rounded-xl bg-slate-800 text-slate-300 hover:bg-slate-700">Cancel</button>
+        <button onclick="GeminiAssistant.setApiKey(document.getElementById('gemini-key-input').value); document.getElementById('api-key-modal').classList.add('hidden'); alert('Gemini API Key saved successfully!');" class="px-4 py-2 text-xs rounded-xl bg-cyan-500 hover:bg-cyan-600 text-white font-semibold">Save Key</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADD RECORD MODAL -->
+  <div id="record-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="glass-card rounded-2xl p-6 max-w-md w-full border border-slate-700 bg-slate-900 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+        <h3 class="font-bold text-white text-base">Add Verified Medical Record</h3>
+        <button onclick="document.getElementById('record-modal').classList.add('hidden')" class="text-slate-400 hover:text-white text-lg">&times;</button>
+      </div>
+      <form onsubmit="event.preventDefault(); AppState.addRecord(document.getElementById('rec-title').value, document.getElementById('rec-provider').value, document.getElementById('rec-date').value, document.getElementById('rec-summary').value); document.getElementById('record-modal').classList.add('hidden');" class="space-y-3">
+        <div>
+          <label class="block text-xs uppercase font-semibold text-slate-400 mb-1">Report Title</label>
+          <input id="rec-title" type="text" placeholder="e.g. Comprehensive Blood Test" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-purple-500">
+        </div>
+        <div>
+          <label class="block text-xs uppercase font-semibold text-slate-400 mb-1">Clinic / Doctor</label>
+          <input id="rec-provider" type="text" placeholder="e.g. Metro Diagnostic Labs" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-purple-500">
+        </div>
+        <div>
+          <label class="block text-xs uppercase font-semibold text-slate-400 mb-1">Date</label>
+          <input id="rec-date" type="date" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-purple-500">
+        </div>
+        <div>
+          <label class="block text-xs uppercase font-semibold text-slate-400 mb-1">Clinical Summary / Findings</label>
+          <textarea id="rec-summary" rows="3" placeholder="Key metrics, normal ranges, doctor notes, or flags..." required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-4 py-2 text-xs text-white focus:outline-none focus:border-purple-500"></textarea>
+        </div>
+        <div class="flex justify-end space-x-2 pt-2">
+          <button type="button" onclick="document.getElementById('record-modal').classList.add('hidden')" class="px-4 py-2 text-xs rounded-xl bg-slate-800 text-slate-300 hover:bg-slate-700">Cancel</button>
+          <button type="submit" class="px-5 py-2 text-xs rounded-xl bg-purple-500 hover:bg-purple-600 text-white font-semibold shadow-lg shadow-purple-500/20">Save & Verify Report</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- USER PROFILE & TARGETS MODAL -->
+  <div id="profile-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="glass-card rounded-2xl p-6 max-w-lg w-full border border-slate-700 bg-slate-900 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+        <h3 class="font-bold text-white text-base flex items-center gap-2">
+          <span>👤</span>
+          <span>User Profile & Health Targets</span>
+        </h3>
+        <button onclick="document.getElementById('profile-modal').classList.add('hidden')" class="text-slate-400 hover:text-white text-lg">&times;</button>
+      </div>
+      <form onsubmit="event.preventDefault(); AppState.updateProfile(document.getElementById('prof-name').value, document.getElementById('prof-age').value, document.getElementById('prof-gender').value, document.getElementById('prof-weight').value, document.getElementById('prof-height').value, document.getElementById('prof-water-target').value, document.getElementById('prof-step-target').value, document.getElementById('prof-cal-target').value); document.getElementById('profile-modal').classList.add('hidden');" class="space-y-3">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs uppercase font-semibold text-slate-400 mb-1">Full Name</label>
+            <input id="prof-name" type="text" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-500">
+          </div>
+          <div>
+            <label class="block text-xs uppercase font-semibold text-slate-400 mb-1">Age</label>
+            <input id="prof-age" type="number" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-500">
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs uppercase font-semibold text-slate-400 mb-1">Gender</label>
+            <select id="prof-gender" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-500">
+              <option value="male">Male</option>
+              <option value="female">Female</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs uppercase font-semibold text-slate-400 mb-1">Weight (kg)</label>
+            <input id="prof-weight" type="number" step="0.5" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-500">
+          </div>
+          <div>
+            <label class="block text-xs uppercase font-semibold text-slate-400 mb-1">Height (cm)</label>
+            <input id="prof-height" type="number" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-cyan-500">
+          </div>
+        </div>
+        <div class="pt-2 border-t border-slate-800">
+          <p class="text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Daily Target Goals</p>
+          <div class="grid grid-cols-3 gap-3">
+            <div>
+              <label class="block text-[10px] uppercase font-semibold text-slate-400 mb-1">Water Target (ml)</label>
+              <input id="prof-water-target" type="number" step="100" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-cyan-400 focus:outline-none focus:border-cyan-500">
+            </div>
+            <div>
+              <label class="block text-[10px] uppercase font-semibold text-slate-400 mb-1">Daily Step Goal</label>
+              <input id="prof-step-target" type="number" step="500" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-emerald-400 focus:outline-none focus:border-emerald-500">
+            </div>
+            <div>
+              <label class="block text-[10px] uppercase font-semibold text-slate-400 mb-1">Calorie Budget (kcal)</label>
+              <input id="prof-cal-target" type="number" step="50" required class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-amber-400 focus:outline-none focus:border-amber-500">
+            </div>
+          </div>
+        </div>
+        <div class="flex justify-end space-x-2 pt-3">
+          <button type="button" onclick="document.getElementById('profile-modal').classList.add('hidden')" class="px-4 py-2 text-xs rounded-xl bg-slate-800 text-slate-300 hover:bg-slate-700">Cancel</button>
+          <button type="submit" class="px-5 py-2 text-xs rounded-xl bg-cyan-500 hover:bg-cyan-600 text-white font-semibold shadow-lg shadow-cyan-500/20">Save Profile & Goals</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- JAVASCRIPT LOGIC SCRIPTS -->
+  <script src="js/trackers.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/gemini.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
